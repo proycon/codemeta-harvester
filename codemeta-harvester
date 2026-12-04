@@ -706,7 +706,7 @@ harvest() {
 
 harvest_service() {
     # Harvest metadata from a remote service endpoint and add it to the codemeta representation via
-    # the "targetProduct" property and one of the software types (https://github.com/codemeta/codemeta/issues/271)
+    # the "isSourceCodeOf" property and one of the software types (https://github.com/codemeta/codemeta/issues/271)
     ID="$1"
     URL="$2"
     info "Harvesting remote service URL $URL for $ID: codemetapy $CODEMETAPY_ARGS -O \"$CACHEDIR/tmp/$ID.codemeta.json\" \"$OUTPUTDIR/$ID.codemeta.json\" \"$URL\""
