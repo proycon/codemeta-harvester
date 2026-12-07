@@ -1,7 +1,7 @@
 {
     "@context": [
-        "https://w3id.org/codemeta/3.0",
-        "http://schema.org",
+        "https://w3id.org/codemeta/4.0",
+        "https://schema.org",
         "https://w3id.org/software-types",
         "https://w3id.org/software-iodata"
     ],
@@ -19,9 +19,9 @@
     "sameAs": "https://doi.org/10.5281/zenodo.10210562",
     "@type": "SoftwareSourceCode",
     "name": "codemeta-harvester",
-    "version": "0.5.1",
+    "version": "0.6.0",
     "dateCreated": "2022-01-05T16:21:48Z",
-    "dateModified": "2025-04-17T11:08:44Z",
+    "dateModified": "2026-12-07T12:42:44Z",
     "description": "Harvest and aggregate codemeta from source repositories and service endpoints, automatically converting known metadata schemes in the process",
     "developmentStatus": [ "https://www.repostatus.org/#active", "https://w3id.org/research-technology-readiness-levels#Level8Complete" ],
     "codeRepository": "https://github.com/proycon/codemeta-harvester.git",
@@ -79,7 +79,7 @@
         "name": "CLARIAH-PLUS (NWO grant 184.034.023)",
         "funder": {
             "@type": "Organization",
-            "name": "NWO", 
+            "name": "NWO",
             "url": "https://www.nwo.nl"
         }
     },
