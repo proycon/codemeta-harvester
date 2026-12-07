@@ -4,7 +4,7 @@ check:
 	shellcheck codemeta-harvester *.sh
 
 docker-dev:
-	docker build --no-cache -t proycon/codemeta-harvester:dev --build-arg CODEMETAPY_VERSION=git+https://github.com/proycon/codemetapy.git@master .
+	docker build --no-cache -t proycon/codemeta-harvester:dev --build-arg CODEMETAPY_VERSION=git+https://codeberg.org/proycon/codemetapy.git@master .
 
 docker:
 	docker build --no-cache -t proycon/codemeta-harvester .
@@ -19,4 +19,4 @@ devenv:
 	python3 -m venv devenv
 	. devenv/bin/activate
 	cp codemeta-harvester *.sh devenv/bin
-	pip install git+https://github.com/proycon/codemetapy.git cffconvert
+	pip install git+https://codeberg.org/proycon/codemetapy.git cffconvert

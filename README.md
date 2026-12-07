@@ -9,7 +9,7 @@ unified [codemeta](https://codemeta.github.io) representation.
 The tool is implemented as a simple POSIX shell script that in turn invokes a number of tools to
 do the actual work:
 
-* [codemetapy](https://github.com/proycon/codemetapy) - Conversion to codemeta from various other metadata formats
+* [codemetapy](https://codeberg.org/proycon/codemetapy) - Conversion to codemeta from various other metadata formats
 * [cffconvert](https://github.com/citation-file-format/cff-converter-python) - Conversion from CITATION.cff to codemeta
 * [Software Metadata Extraction Framework (SOMEF)](https://github.com/KnowledgeCaptureAndDiscovery/somef) - Analyzes and extracts metadata from README.md and some other sources (optional dependency)
 
@@ -63,7 +63,7 @@ The `-v` argument mounts your current working directory in the container, you ma
 If you want to regenerate an existing ``codemeta.json``, rather than use it as input which would be the default
 behaviour, then add the ``--regen`` parameter. This overwrites any existing `codemeta.json`.
 
-The harvester can make use of the Github/GitLab API to query metdata from GitHub/GitLab, but this allows only limited anonymous requests. Please set the
+The harvester can make use of the Github/GitLab API to query metadata from GitHub/GitLab, but this allows only limited anonymous requests. Please set the
 environment variable `$GITHUB_TOKEN`/`$GITLAB_TOKEN` to a [github personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token) / [gitlab personal access token](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html), if you use Docker you should pass it to the container using `--env-arg GITHUB_TOKEN=$GITHUB_TOKEN`/`--env-arg GITLAB_TOKEN=$GITLAB_TOKEN`.
 
 ## Usage: harvesting metadata for various projects
@@ -104,7 +104,7 @@ Or for Docker:
 
 ## Composition and precedence
 
-Codemeta-harvester relies [codemetapy](https://github.com/proycon/codemetapy) to combine different input sources into one `codemeta.json`, we call this *composition*. 
+Codemeta-harvester relies on [codemetapy](https://codeberg.org/proycon/codemetapy) to combine different input sources into one `codemeta.json`, we call this *composition*. 
 
 When a certain input source defines a property (on `schema:SoftwareSourceCode`), it will *overwrite* any values that were set earlier by previous sources. This entails that there is a certain order of precedence in which sources codemeta-harvester considers more important than others. The priority is roughly the following:
 
@@ -114,7 +114,7 @@ When a certain input source defines a property (on `schema:SoftwareSourceCode`),
 3. Language specific metadata from ``setup.py``, ``pyproject.toml``, ``pom.xml``, ``package.json`` and similar.
 4. files such as `LICENSE`,  `CONTRIBUTORS`, `AUTHORS`, `README`
 5. Information from git (e.g. contributors, git tag for version, date of first/last commit)
-6. Information from the github or gitlab API (e.g. project name/description)
+6. Information from the github, gitlab or forgejo API (e.g. project name/description)
 
 Four notable exceptions are:
 
