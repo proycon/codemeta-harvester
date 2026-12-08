@@ -38,7 +38,8 @@ software as follows:
 * You will need to also ensure to install the following dependencies using your system's package manager
     * git
     * curl
-    * [dasel](https://github.com/TomWright/dasel)
+    * [jq](https://jqlang.org)
+    * [yq](https://github.com/mikefarah/yq)
     * [recode](https://github.com/rrthomas/recode/)
     * coreutils or busybox
     * GNU Make

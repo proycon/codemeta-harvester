@@ -3,7 +3,7 @@
 # This tool harvests software metadata from source code repositories and makes it available as codemeta
 #Files parsed: codemeta.json codemeta-harvest.json setup.py pyproject.toml pom.xml package.json README.md README.MD ReadMe.md readme.md README.rst README README.txt README.TXT CONTRIBUTORS AUTHORS MAINTAINERS CITATION.cff CITATION.CFF CITATION LICENSE LICENSE.md COPYING COPYRIGHT
 
-VERSION="0.6.0" #also update in codemeta.json
+VERSION="0.6.1" #also update in codemeta.json
 SCRIPTDIR="$(realpath "$(dirname "$0")")"
 DEBUG=0
 
@@ -76,7 +76,7 @@ usage() {
 }
 
 missing=0
-DEPENDENCIES="git sed python3 dasel codemetapy cffconvert recode awk"
+DEPENDENCIES="git sed python3 yq jq codemetapy cffconvert recode awk"
 for dependency in $DEPENDENCIES; do
     if ! command -v "$dependency" >/dev/null 2>/dev/null; then
         error "dependency $dependency not found" && missing=1
@@ -220,7 +220,7 @@ harvest() {
             SUM=$(md5sum codemeta.json | cut -d " " -f 1)
             info "found codemeta.json for $ID (md5sum $SUM); **NOTE: this is considered authoritative and most other detection methods will be skipped now!**"
             #basic sanity check to see if the codemeta is well-formed (=no syntax errors)
-            if dasel -f codemeta.json > /dev/null; then
+            if jq codemeta.json > /dev/null; then
                 cp codemeta.json "$CACHEDIR/tmp/10-jsonld.$ID.codemeta.json"
                 #                               ^-- lowest number indicates highest priority
             else
@@ -242,7 +242,7 @@ harvest() {
                 SUM=$(md5sum codemeta-harvest.json | cut -d " " -f 1)
                 info "found codemeta-harvest.json for $ID (md5sum $SUM); values in here take precendence over (override) those in later detection stages"
                 #basic sanity check to see if the codemeta is well-formed (=no syntax errors)
-                if dasel -f codemeta-harvest.json > /dev/null; then
+                if jq codemeta-harvest.json > /dev/null; then
                     cp codemeta-harvest.json "$CACHEDIR/tmp/10-harvest.$ID.codemeta.json"
                     #                               ^-- lowest number indicates highest priority
                 else
@@ -472,15 +472,14 @@ harvest() {
                     info "Querying Zenodo API for DOI (no access token provided)..."
                     TOKEN_PARAM=
                 fi
-                DOI=$(curl -L -G "https://zenodo.org/api/records/" $TOKEN_PARAM --data-urlencode "q=related.identifier:\"$GIT_REMOTE_URL/tree/$REF\"" | dasel -r json -w - ".hits.hits.[0].links.doi" | tr -d '"')
-                if [ -n "$DOI" ]; then
+                if DOI=$(curl -L -G "https://zenodo.org/api/records/" $TOKEN_PARAM --data-urlencode "q=related.identifier:\"$GIT_REMOTE_URL/tree/$REF\"" | jq -e -r ".hits.hits[0].links.doi"); then
                     info "Found DOI $DOI"
                     #takes precendence over codemeta.json (because it's impossible to include a codemeta.json with a DOI in a version tagged repo)
                     echo "{ \"identifier\": [ \"$IDENTIFIER\", { \"@type\": \"PropertyValue\",\"propertyID\":\"doi\", \"value\": \"$DOI\" } ] }"  > "$CACHEDIR/tmp/05-doi.$ID.codemeta.json" 
                 fi
             fi
 
-            
+
 
             cd "$absscandir" || die "Unable to enter $scandir"
             if [ -e README.rst ] && [ ! -e README.md ]; then
@@ -605,8 +604,9 @@ harvest() {
         info "Inferring repostatus information from git activity (used only as a fallback if not explicitly provided)..."
         DETECTED_VERSION=
         for f in $(find "$CACHEDIR/tmp/" -maxdepth 1 -name "*.$ID.codemeta.json" | sort); do
-            DETECTED_VERSION=$(dasel -w - -f "$f" .version 2> /dev/null)
-            [ -n "$DETECTED_VERSION" ] && break
+            if ! DETECTED_VERSION=$(jq -r -e .version < "$f" 2> /dev/null); then
+                break
+            fi
         done
         REPOSTATUS=$("$SCRIPTDIR/detect-repostatus-from-git.sh" "$DETECTED_VERSION" 2> "$TMPLOG" | head -n 1)
         if [ -n "$REPOSTATUS" ]; then
@@ -676,7 +676,7 @@ harvest() {
 
     RESCAN=0
     for f in $files; do
-        if ! dasel -f "$f" -r json > /dev/null; then
+        if ! jq < "$f" > /dev/null; then
             error "File $f is not valid JSON, removing..."
             rm "$f"
             RESCAN=1
@@ -757,19 +757,19 @@ process() {
         return 1
     fi
     CONFIGFILE="$1"
-    info "(any map index 'errors' below should be considered just as notices, they are expected!)"
+    info "(any null/no matches found errors below should be considered just as notices, they are expected!)"
     ID=$(basename "$CONFIGFILE" | sed -e 's/\.yaml//' -e 's/\.yml//')
-    SOURCEREPO=$(dasel -r yaml -w - ".source" < "$CONFIGFILE" || true)
-    ROOTPATH=$(dasel -r yaml -w - ".root" < "$CONFIGFILE" || true)
-    SCANDIRS=$(dasel  -r yaml -w - ".scandirs" < "$CONFIGFILE" | tr -d "[]" || true)
-    SERVICE_URLS=$(dasel -r yaml -w - ".services" < "$CONFIGFILE" | tr -d "[]" || true)
-    GROUP=$(dasel -r yaml -w - ".group" < "$CONFIGFILE" | tr -d "[]" || true)
-    TAGPREFIX=$(dasel -r yaml -w - ".tagprefix" < "$CONFIGFILE" | tr -d "[]" || true)
-    TAGIGNORE=$(dasel -r yaml -w - ".tagignore" < "$CONFIGFILE" | tr -d "[]" || true)
+    SOURCEREPO=$(yq -e ".source" < "$CONFIGFILE" || true)
+    ROOTPATH=$(yq -e ".root" < "$CONFIGFILE" || true)
+    SCANDIRS=$(yq -e -o t ".scandirs" < "$CONFIGFILE" || true)
+    SERVICE_URLS=$(yq -e -o t ".services" < "$CONFIGFILE" || true)
+    GROUP=$(yq -e -o t ".group" < "$CONFIGFILE" || true)
+    TAGPREFIX=$(yq -e -o t ".tagprefix" < "$CONFIGFILE" || true)
+    TAGIGNORE=$(yq -e -o t ".tagignore" < "$CONFIGFILE" || true)
     [ -z "$TAGPREFIX" ] && TAGPREFIX=
     [ -z "$TAGIGNORE" ] && TAGIGNORE="alpha|beta|rc[0-9]"
     #Get the requested ref (branch or tag or commit) from the config (if present, otherwise the latest tag will be extracted automatically)
-    REF=$(dasel -r yaml -w - ".ref" < "$CONFIGFILE")
+    REF=$(yq -e ".ref" < "$CONFIGFILE" || true)
     LOGFILE="$OUTPUTDIR/$ID.harvest.log"
     echo "(log file starts at $(date))" > "$LOGFILE"
     if [ -z "$SOURCEREPO" ] || [ "$SOURCEREPO" = "null" ]; then
@@ -809,7 +809,7 @@ process() {
                         fi
                     fi
                     #pull may still be needed to fast-forward local branch
-                    if ! git pull origin $REF; then
+                    if ! git pull origin "$REF"; then
                         error "Failed to pull $SOURCEREPO"
                         unset -v LOGFILE
                         return 1
