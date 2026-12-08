@@ -1,3 +1,11 @@
+# v0.6.0 - 2026-12-08
+
+* Updated for codemeta 4 (codemetapy 4.0.0)
+* Use git tag as version when codemeta.json as none 
+	* Thanks to [https://github.com/akeldamas](Laurens Tobias))
+* Migrated to codeberg
+* updated docker image
+
 # v0.5.1 - 2025-04-17
 
 Minor bugfix: fix contributor extraction
