@@ -220,7 +220,7 @@ harvest() {
             SUM=$(md5sum codemeta.json | cut -d " " -f 1)
             info "found codemeta.json for $ID (md5sum $SUM); **NOTE: this is considered authoritative and most other detection methods will be skipped now!**"
             #basic sanity check to see if the codemeta is well-formed (=no syntax errors)
-            if jq codemeta.json > /dev/null; then
+            if jq < codemeta.json > /dev/null; then
                 cp codemeta.json "$CACHEDIR/tmp/10-jsonld.$ID.codemeta.json"
                 #                               ^-- lowest number indicates highest priority
             else
@@ -242,7 +242,7 @@ harvest() {
                 SUM=$(md5sum codemeta-harvest.json | cut -d " " -f 1)
                 info "found codemeta-harvest.json for $ID (md5sum $SUM); values in here take precendence over (override) those in later detection stages"
                 #basic sanity check to see if the codemeta is well-formed (=no syntax errors)
-                if jq codemeta-harvest.json > /dev/null; then
+                if jq < codemeta-harvest.json > /dev/null; then
                     cp codemeta-harvest.json "$CACHEDIR/tmp/10-harvest.$ID.codemeta.json"
                     #                               ^-- lowest number indicates highest priority
                 else
