@@ -2,8 +2,8 @@
     "@context": [
         "https://w3id.org/codemeta/4.0",
         "https://schema.org",
-        "https://w3id.org/software-types",
-        "https://w3id.org/software-iodata"
+        "https://w3id.org/software-types/2.0.0",
+        "https://w3id.org/software-iodata/2.0.0"
     ],
     "author": {
         "@id": "https://orcid.org/0000-0002-1046-0006",
@@ -21,7 +21,7 @@
     "name": "codemeta-harvester",
     "version": "0.6.0",
     "dateCreated": "2022-01-05T16:21:48Z",
-    "dateModified": "2026-12-07T12:42:44Z",
+    "dateModified": "2026-12-08T11:53:44Z",
     "description": "Harvest and aggregate codemeta from source repositories and service endpoints, automatically converting known metadata schemes in the process",
     "developmentStatus": [ "https://www.repostatus.org/#active", "https://w3id.org/research-technology-readiness-levels#Level8Complete" ],
     "codeRepository": "https://codeberg.org/proycon/codemeta-harvester.git",
