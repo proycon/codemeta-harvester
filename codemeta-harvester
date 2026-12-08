@@ -759,17 +759,15 @@ process() {
     CONFIGFILE="$1"
     info "(any null/no matches found errors below should be considered just as notices, they are expected!)"
     ID=$(basename "$CONFIGFILE" | sed -e 's/\.yaml//' -e 's/\.yml//')
-    SOURCEREPO=$(yq -e ".source" < "$CONFIGFILE" || true)
-    ROOTPATH=$(yq -e ".root" < "$CONFIGFILE" || true)
-    SCANDIRS=$(yq -e -o t ".scandirs" < "$CONFIGFILE" || true)
-    SERVICE_URLS=$(yq -e -o t ".services" < "$CONFIGFILE" || true)
-    GROUP=$(yq -e -o t ".group" < "$CONFIGFILE" || true)
-    TAGPREFIX=$(yq -e -o t ".tagprefix" < "$CONFIGFILE" || true)
-    TAGIGNORE=$(yq -e -o t ".tagignore" < "$CONFIGFILE" || true)
-    [ -z "$TAGPREFIX" ] && TAGPREFIX=
-    [ -z "$TAGIGNORE" ] && TAGIGNORE="alpha|beta|rc[0-9]"
+    SOURCEREPO=$(yq -e ".source" < "$CONFIGFILE") || SOURCEREPO=
+    ROOTPATH=$(yq -e ".root" < "$CONFIGFILE") || ROOTPATH=
+    SCANDIRS=$(yq -e -o t ".scandirs" < "$CONFIGFILE") || SCANDIRS=
+    SERVICE_URLS=$(yq -e -o t ".services" < "$CONFIGFILE") || SERVICE_URLS=
+    GROUP=$(yq -e -o t ".group" < "$CONFIGFILE") || GROUP=
+    TAGPREFIX=$(yq -e -o t ".tagprefix" < "$CONFIGFILE") || TAGPREFIX=
+    TAGIGNORE=$(yq -e -o t ".tagignore" < "$CONFIGFILE") || TAGIGNORE="alpha|beta|rc[0-9]"
     #Get the requested ref (branch or tag or commit) from the config (if present, otherwise the latest tag will be extracted automatically)
-    REF=$(yq -e ".ref" < "$CONFIGFILE" || true)
+    REF=$(yq -e ".ref" < "$CONFIGFILE") || REF=
     LOGFILE="$OUTPUTDIR/$ID.harvest.log"
     echo "(log file starts at $(date))" > "$LOGFILE"
     if [ -z "$SOURCEREPO" ] || [ "$SOURCEREPO" = "null" ]; then
